@@ -1,0 +1,40 @@
+name: Python CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run calibration script (smoke test)
+        run: |
+          python calibration.py --degree-max 3 --report calibration_report_ci.txt --out-dir model_graphs_ci --model-json calibration_best_model_ci.json
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: calibration-artifacts
+          path: |
+            calibration_report_ci.txt
+            calibration_best_model_ci.json
+            model_graphs_ci/*.svg
+
+

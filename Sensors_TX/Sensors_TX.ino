@@ -3,11 +3,15 @@
 #include <Wire.h>
 #include <BH1750.h>
 
-// LoRa SPI Pins
+// SPI pins for ESP32 VSPI
 #define VSPI_MISO 11
 #define VSPI_MOSI 10
 #define VSPI_SCLK 9
-#define VSPI_SS   2
+
+// LoRa control pins
+#define LORA_NSS 8
+#define LORA_RESET 12
+#define LORA_BUSY 13
 
 #if CONFIG_IDF_TARGET_ESP32S2 || CONFIG_IDF_TARGET_ESP32S3
 #define VSPI FSPI
@@ -24,7 +28,7 @@ const int o2SensorPin = 7; // Gas sensor on GPIO7 (ADC1_CH0)
 
 // Constants for Oxygen Sensor (ME2-O2-D20)
 const float VRef = 3.3;  // ESP32 ADC Reference Voltage (0 - 3.3V)
-const int ADCResolution = 1023;  // 12-bit ADC
+const int ADCResolution = 1023;  // 10-bit ADC (analogReadResolution(10))
 uint8_t counter = 0;
 
 void setup() {
@@ -36,8 +40,8 @@ void setup() {
   LoRa.setSPI(vspi, 16000000);
 
   Serial.println("Begin LoRa radio");
-  int8_t nssPin = 8, resetPin = 12, busyPin = 13, irqPin = -1, txenPin = -1, rxenPin = -1;
-  if (!LoRa.begin(nssPin, resetPin, busyPin, irqPin, txenPin, rxenPin)) {
+  int8_t irqPin = -1, txenPin = -1, rxenPin = -1;
+  if (!LoRa.begin(LORA_NSS, LORA_RESET, LORA_BUSY, irqPin, txenPin, rxenPin)) {
       Serial.println("Something wrong, can't begin LoRa radio");
       while (1);
   }
@@ -174,7 +178,5 @@ void sendLoRaData(float lux, float o2Concentration) {
   Serial.println();
 
   Serial.println("Data Sent via LoRa!");
-  // Don't load RF module with continous transmit
-  delay(5000);
 }
 
