@@ -58,7 +58,8 @@ The **Receiver Node**:
 
 ### 1️⃣ **Clone the Repository**
 ```sh
-https://github.com/Sohaib-Snouber/sensor_project.git
+git clone https://github.com/MohammedJamalDawoud/sensortechnik_Projekt.git
+cd sensortechnik_Projekt
 ```
 
 ### 2️⃣ **Install Dependencies**
@@ -80,6 +81,29 @@ To install:
 - Open **`Sensors_RX.ino`** → Upload to **Receiver ESP32**.
 
 ---
+
+## 🧪 **Calibration (Python)**
+
+The repository includes `calibration.py` to fit polynomial calibration curves for the BH1750 against a spherical illuminator reference and exports SVG plots and a text report.
+
+### Setup (Python)
+```sh
+python -m venv .venv
+# Windows PowerShell
+.\\.venv\\Scripts\\Activate.ps1
+# macOS/Linux
+# source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Run
+```sh
+python calibration.py --degree-max 5 --report calibration_report.txt --out-dir model_graphs
+```
+
+Outputs:
+- SVG plots in `model_graphs/`
+- Text report in `calibration_report.txt`
 
 ## 📡 **Expected Serial Output**
 
